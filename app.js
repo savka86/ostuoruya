@@ -11,6 +11,12 @@ const memory=(k,fallback={})=>JSON.parse(localStorage.getItem(k)||'null')??fallb
 const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 const currentKey=()=> 'ost-3-book-'+book;
 const ledgerKey=()=> 'ost-3-log-'+active.id;
+const chosenKey=()=> 'ost-3-approved-'+active.id;
+function restorable(){
+ if(!active||!signed)return [];
+ const saved=safeRead(chosenKey());
+ return eligible().filter(i=>!patches[i]&&saved[i]&&saved[i]===jobs[i]?.provider_id&&jobs[i]?.state==='complete')
+}
 const receiptKey='ost-3-orders';
 const pageLabel=i=>i?'Страница '+i:'Обложка';
 const receipt=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
@@ -22,7 +28,11 @@ async function call(route,body){
   r=await fetch('/api/'+route,{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',
    headers:{'Content-Type':'application/json','X-Ost':'3'},body:JSON.stringify(body),signal:AbortSignal.timeout(54000)})
  }catch{throw Error('Соединение прервано. Проверьте журнал и историю Polza.ai. Повторная обработка автоматически не запускается.')}
- if(r.ok&&r.headers.get('content-type')?.startsWith('image/'))return r.blob();
+ if(r.ok&&r.headers.get('content-type')?.startsWith('image/')){
+  const blob=await r.blob();
+  if(body.action==='restore'&&body.id===active?.id&&jobs[body.page]&&!r.headers.get('X-Ost-Sync'))jobs[body.page].state='complete';
+  return blob
+ }
  const data=await r.json().catch(()=>({}));
  if(!r.ok||data.error)throw Error(data.error|| (r.status===413?'Слишком большой файл.':'Сервис временно недоступен (HTTP '+r.status+'). Проверьте журнал или откройте готовый файл.'));
  return data
@@ -58,6 +68,9 @@ function controls(){
  $('try').hidden=page!==0||(!active&&book===4&&new URLSearchParams(location.search).get('restore')==='5');$('paint').hidden=!page;
  $('try').disabled=$('paint').disabled=!!j||!!patches[page];
  $('markPaid').hidden=active?.phase!=='waiting';$('issue').hidden=active?.phase!=='paid';
+ const count=restorable().length;
+ $('recall').hidden=!count;
+ text('recall','Вернуть применённые рисунки · '+count+' · без оплаты');
  const board=$('journal');board.replaceChildren();
  for(const i of eligible()){
   const b=document.createElement('button');b.textContent=(i||'Обложка')+(patches[i]?' ✓':jobs[i]?' •':'');
@@ -270,6 +283,13 @@ async function preview(blob,i,ref=null){
    applied[i]=ref
   }catch(e){message='Рисунок применён только на устройстве. '+e.message+' Сохраните PDF.'}
  }
+ if(active){
+  try{
+   const saved=memory(chosenKey());
+   if(applied[i])saved[i]=applied[i];else delete saved[i];
+   save(chosenKey(),saved)
+  }catch{message+=' Сохраните PDF. Браузер не смог запомнить выбор.'}
+ }
  patches[i]=part;page=i;orig=false;await show();note(message)
 }
 async function poll(query,i,ref){
@@ -301,6 +321,23 @@ async function restore(){
  await browse('history',1)
 }
 $('restore').onclick=()=>run(restore);
+$('recall').onclick=()=>run(async()=>{
+ const items=restorable(),missed=[];
+ $('stop').hidden=false;
+ let count=0;
+ for(const i of items){
+  if(stopped)break;
+  note('Возвращаю рисунки без оплаты · '+pageLabel(i));
+  try{
+   const blob=await call('status',{action:'restore',id:active.id,page:i});
+   if(!(blob instanceof Blob))throw Error();
+   patches[i]=await extractFace(await imageFrom(blob),i);
+   applied[i]=jobs[i].provider_id;count++
+  }catch{missed.push(pageLabel(i))}
+ }
+ orig=false;await show();
+ note('Восстановлено без оплаты — '+count+' из '+items.length+'.'+(missed.length?' Проверьте вручную — '+missed.join(', ')+'.':''))
+});
 async function browse(kind,index){
  listKind=kind;listPage=index;
  const box=$('found');text('found','Получаю список…');
