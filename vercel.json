@@ -1,5 +1,5 @@
 {
-  "buildCommand": "node build.cjs",
+  "buildCommand": "node build.cjs && node tests/read-live.cjs",
   "outputDirectory": "dist",
   "functions": {
     "api/*.js": {

@@ -54,8 +54,8 @@ function controls(){
  text('current',active?labels[active.phase]+' · '+active.id:'Книга для пробы · '+title());
  text('slotStatus',pageLabel(page)+' · '+(!face?'Нет лица для замены':j?(states[j.state]||'Запрос сохранён')+(j.provider_id?' · '+j.provider_id:''):patches[page]?'Рисунок применён':'Запросов в этой книге нет'));
  $('restore').hidden=!face||!(j||legacy(page));$('restore').textContent=(j?.provider_id||legacy(page)?.id)?'Вернуть рисунок по журналу':'Проверить запись в журнале';
- $('recoverBlock').hidden=!face;$('config').hidden=!face||!editable;
- $('try').hidden=page!==0;$('paint').hidden=!page;
+ $('recoverBlock').hidden=!face;$('config').hidden=!face||!editable||(!active&&!page&&book===4&&new URLSearchParams(location.search).get('restore')==='5');
+ $('try').hidden=page!==0||(!active&&book===4&&new URLSearchParams(location.search).get('restore')==='5');$('paint').hidden=!page;
  $('try').disabled=$('paint').disabled=!!j||!!patches[page];
  $('markPaid').hidden=active?.phase!=='waiting';$('issue').hidden=active?.phase!=='paid';
  const board=$('journal');board.replaceChildren();
@@ -88,7 +88,7 @@ function choose(n){
  active=null;jobs={};applied={};opened=false;patches={};cache={};clearPhoto();
  book=n;page=0;orig=false;$('choice').selectedIndex=n;$('kid').placeholder=defaults[n];$('kid').value='';
  $('whom').hidden=![1,4].includes(n);$('mediaId').value='';$('words').hidden=true;
- text('buyerStatus','');auto();note('');show()
+ $('request').disabled=false;text('buyerStatus','');auto();note('');show()
 }
 function canLeave(){return !Object.keys(patches).length||confirm('Сменить книгу? Изменения на экране и портрет будут убраны. Сначала сохраните нужный PDF.')}
 $('choice').onchange=()=>{
@@ -169,7 +169,7 @@ async function openMine(r){
  const info=await call('orders',{action:'mine',id:r.id,receipt:r.receipt});
  choose(info.order.book);adopt(info);
  const list=memory(receiptKey,[]);const item=list.find(x=>x.id===r.id);if(item)item.phase=active.phase;save(receiptKey,list);
- myBooks();$('create').scrollIntoView();text('buyerStatus',labels[active.phase]+'\n'+r.id);
+ myBooks();$('request').disabled=true;$('create').scrollIntoView();text('buyerStatus',labels[active.phase]+'\n'+r.id);
  if(active.phase!=='ready'){note('Сообщите автору номер заказа. Оплата и передача портрета согласуются лично.');return}
  for(const j of info.jobs){
   note('Загружаю рисунок · '+pageLabel(j.page));
@@ -247,7 +247,7 @@ async function preview(blob,i,ref=null){
  const before=compareImage('before',base),after=compareImage('after',part);
  $('faceRef').hidden=!photo;if(photo)compareImage('reference',$('thumb'));
  let diff=0;for(let j=0;j<before.length;j++)if(j%4!==3)diff+=Math.abs(before[j]-after[j]);
- const close=diff/(before.length*.75)<5;
+ const close=diff/(before.length*.75)<11;
  text('reviewTitle',pageLabel(i)+' · Проверьте сходство');
  text('difference',close?'Рисунки почти одинаковые. Проверьте лицо, прежде чем применять.':'Проверьте глаза, улыбку и положение лица. В книгу попадёт только область лица. Сохраните копию рисунка у себя.');
  $('saveResult').onclick=()=>download(blob,'Ostuoruya-'+book+'-'+i+'.'+blob.type.split('/')[1]);
@@ -310,7 +310,7 @@ async function browse(kind,index){
  box.replaceChildren();if(!items.length)text('found','Записей нет.');
  for(const item of items){
   const ref=kind==='files'&&!item.id.startsWith('file_')?'storage_'+item.id:item.id;
-  addRow(box,[dateLabel(item.at),item.title,item.status].filter(Boolean).join(' · '),item.id,()=>run(async()=>{
+  addRow(box,[item.previous?'Ранее оплаченная обложка':'',dateLabel(item.at),item.title,item.status].filter(Boolean).join(' · '),item.id,()=>run(async()=>{
    $('mediaId').value=ref;await poll({action:'find',ref},page,ref)
   }))
  }
@@ -333,6 +333,9 @@ async function generate(){
  if(!photo||!$('agree').checked)throw Error('Добавьте портрет и подтвердите согласие на обработку.');
  if(jobs[i])return restore();
  if(patches[i])throw Error('Рисунок уже применён.');
+ if(!active&&book===4&&i===0&&new URLSearchParams(location.search).get('restore')==='5'){
+  $('lookup').open=true;throw Error('Это восстановление оплаченной обложки. Используйте историю или готовый файл. Для новой обработки нажмите «Новая книга».')
+ }
  const old=memory('ostuoruya-paid-v2')[book+':'+i];
  if(old&&!active){$('lookup').open=true;throw Error('Нашлась предыдущая обработка. Используйте «Вернуть рисунок по журналу». Для другой книги откройте новый черновик.')}
  if(!active){
@@ -378,7 +381,19 @@ async function startStudio(){
  signed=true;$('login').hidden=true;$('office').hidden=false;$('tools').hidden=false;$('create').hidden=false;
  const selected=Number(new URLSearchParams(location.search).get('restore'));
  choose(selected>=1&&selected<=5?selected-1:0);
- await run(resume)
+ await run(async()=>{
+  await resume();
+  if(selected===5&&!active&&!jobs[0]){
+   $('lookup').open=true;
+   note('Ищу ранее оплаченный рисунок обложки среди файлов Polza.ai…');
+   let ref=null;
+   try{ref=(await call('status',{action:'previous'})).ref}catch{}
+   if(ref){
+    $('mediaId').value=ref;
+    await poll({action:'find',ref},0,ref)
+   }else note('Не удалось автоматически найти прежнюю обложку в последних файлах. Откройте историю или выберите сохранённый рисунок. Новых списаний нет.')
+  }
+ })
 }
 async function login(code){
  $('enter').disabled=$('access').disabled=true;
