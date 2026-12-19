@@ -1,13 +1,13 @@
 const {randomUUID}=require('node:crypto');
 const {api,check,media,owner,receipt,order,db,slot,job}=require('../lib/core');
-const {result,list}=require('../lib/polza');
+const {result,list,previous}=require('../lib/polza');
 const {faces}=require('../geometry');
 module.exports=api(async(req,res,p)=>{
  const customer=p.action==='download';
  const a=customer?receipt(p.receipt):await owner(req);
  if(p.action==='previous'){
-  const item=(await list(true,1)).find(x=>x.previous);
-  return res.json({ref:item?(item.id.startsWith('file_')?item.id:'storage_'+item.id):null})
+  const [files,history]=await Promise.allSettled([list(true,1),list(false,1)]);
+  return res.json(previous(files.value||[],history.value||[]))
  }
  if(['files','history'].includes(p.action))return res.json({items:await list(p.action==='files',p.index||1)});
  let ref,entry,o;

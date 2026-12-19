@@ -113,3 +113,16 @@ test('Files, history, base64, pending status and private links',async()=>{
  assert.throws(()=>trusted('https://unrelated.example/pic.jpg'));assert.throws(()=>trusted('http://s3.polza.ai/f/img.jpg'));
  assert.equal(spends,prev)
 });
+test('Old cover lookup never silently chooses between different outputs',async()=>{
+ const {previous}=require('../lib/polza');
+ const one={id:'file_1',status:'AI_GENERATION'},two={id:'file_2',status:'AI_GENERATION'};
+ assert.equal(previous([one,two],[]).ref,null);
+ assert.equal(previous([one],[]).ref,one.id);
+ assert.equal(previous([{...one,status:'USER_UPLOAD'}],[]).ref,null);
+ assert.equal(previous([one,{...two,previous:true}],[]).ref,two.id);
+ assert.equal(previous([],[{id:'gen_image',title:'google/gemini-2.5-flash-image',status:'completed'}]).ref,'gen_image');
+ const prev=spends;
+ const r=await call('status',{action:'previous'});
+ assert.equal(r.body.ref,'file_abc');
+ assert.equal(spends,prev)
+});

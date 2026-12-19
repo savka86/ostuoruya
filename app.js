@@ -248,7 +248,7 @@ async function preview(blob,i,ref=null){
  $('faceRef').hidden=!photo;if(photo)compareImage('reference',$('thumb'));
  let diff=0;for(let j=0;j<before.length;j++)if(j%4!==3)diff+=Math.abs(before[j]-after[j]);
  const close=diff/(before.length*.75)<11;
- text('reviewTitle',pageLabel(i)+' · Проверьте сходство');
+ text('reviewTitle',pageLabel(i)+' · Проверьте рисунок и сходство');
  text('difference',close?'Рисунки почти одинаковые. Проверьте лицо, прежде чем применять.':'Проверьте глаза, улыбку и положение лица. В книгу попадёт только область лица. Сохраните копию рисунка у себя.');
  $('saveResult').onclick=()=>download(blob,'Ostuoruya-'+book+'-'+i+'.'+blob.type.split('/')[1]);
  const d=$('compare');
@@ -391,7 +391,7 @@ async function startStudio(){
    if(ref){
     $('mediaId').value=ref;
     await poll({action:'find',ref},0,ref)
-   }else note('Не удалось автоматически найти прежнюю обложку в последних файлах. Откройте историю или выберите сохранённый рисунок. Новых списаний нет.')
+   }else note('Не удалось однозначно определить прежнюю обложку в последних файлах. Откройте историю или выберите сохранённый рисунок. Новых списаний нет.')
   }
  })
 }
