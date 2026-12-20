@@ -1,128 +1,181 @@
 'use strict';
-const test=require('node:test');
-const assert=require('node:assert/strict');
+// This file never opens a network connection. Every provider uses an in-memory test double.
+const test=require('node:test'),assert=require('node:assert/strict');
 const {randomUUID,randomBytes}=require('node:crypto');
-const {hash}=require('../lib/core');
-const {trusted,find}=require('../lib/polza');
-const host='ostuoruya.vercel.app',code=randomBytes(24).toString('hex'),proof=hash('ostuoruya-v3:'+code);
-const id=randomUUID(),key=randomUUID(),rows=new Map();
-const jpg='data:image/jpeg;base64,'+Buffer.from([255,216,255,...Array(900).fill(42)]).toString('base64');
-const sample=Buffer.from(jpg.split(',')[1],'base64');
-const args={id,book:4,page:0,attempt:randomUUID(),scene:jpg,portrait:jpg,confirm:true,consent:true};
-let cookie='',spends=0,reads=0,cdn=0,paidMode='ok',lastInput;
-process.env.POLZA_API_KEY=key;
-const reply=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json'}});
-global.fetch=async(url,opt)=>{
- const u=new URL(url),path=u.pathname,headers=opt.headers||{};
- const b=opt.body?JSON.parse(opt.body):{};
- if(u.hostname.endsWith('.supabase.co')){
-  const own=headers['x-studio-proof']===proof;
-  if(path.endsWith('/ost_studio'))return reply(own?[{id:true}]:[]);
-  if(path.endsWith('/ost_orders'))return reply(own?[{id,book:4,phase:'draft'}]:[]);
-  if(path.endsWith('/ost_jobs')){
-   assert.ok(own);
-   if(opt.method==='POST'){
-    if(rows.has(b.page))return reply({},409);
-    rows.set(b.page,{...b,state:b.state||'reserved'});
-    return reply([b],201)
-   }
-   const j=rows.get(Number(u.searchParams.get('page').slice(3)));
-   if(opt.method==='PATCH')Object.assign(j,b);
-   return reply(j?[j]:[])
+const fs=require('node:fs'),sharp=require('sharp');
+const {indices}=require('../lib/production'),yoo=require('../lib/yookassa');
+const {credential}=require('../lib/auth');
+const ai=require('../lib/polza');
+const host='ostuoruya.vercel.app',shop='123456';
+process.env.POLZA_API_KEY=randomUUID();
+process.env.YOOKASSA_SHOP_ID=shop;
+process.env.YOOKASSA_SECRET_KEY='demo'+randomUUID();
+const sales=new Map(),pages=new Map(),bills=new Map(),orders=new Map(),outputs=new Map();
+let portrait,postCount=0,probeCount=0,gatewayAttempts=0,timeout=false,badgateway=false,interrupted=false,uploads=0,balance=5000;
+const json=(obj,status=200)=>new Response(JSON.stringify(obj),{status,headers:{'content-type':'application/json'}});
+const fresh=book=>({id:randomUUID(),receipt:randomBytes(32).toString('hex'),book,photo:portrait,consent:true});
+function db(u,m,b,h){
+ assert.equal(h['x-book-engine'],credential());
+ const eq=k=>u.searchParams.get(k)?.slice(3);
+ const route=u.pathname;
+ if(route.endsWith('/ost_engine'))return json([{singleton:true}]);
+ if(route.endsWith('/rpc/ost_checkout')){
+  if(sales.has(b.p_id))return json('existing');
+  const total=indices(b.p_book).length;
+  if(b.p_funds<b.p_unit*total)return json('funds');
+  sales.set(b.p_id,{id:b.p_id,receipt_hash:b.p_receipt,input_hash:b.p_input,book:b.p_book,amount:50000,phase:'opening',created_at:new Date().toISOString(),lease_until:0,due_at:0,ticket:randomUUID(),total});
+  return json('created')
+ }
+ if(route.endsWith('/ost_sales')){
+  const sale=eq('payment_id')?[...sales.values()].find(s=>s.payment_id===eq('payment_id')):sales.get(eq('id'));
+  if(!sale)return json([]);
+  if(m==='PATCH'){
+   if(eq('phase')&&eq('phase')!==sale.phase||eq('lease')&&eq('lease')!==sale.lease)return json([]);
+   for(const k of ['due_at','lease_until'])if(eq(k)&&+new Date(sale[k])>Date.now())return json([]);
+   Object.assign(sale,b)
   }
+  return json([sale])
+ }
+ if(route.endsWith('/ost_pages')){
+  if(m==='POST'){
+   assert.equal(sales.get(b.sale).phase,'running');
+   const k=b.sale+'-'+b.page;
+   if(pages.has(k))return json({},409);
+   pages.set(k,{...b,state:'reserved'});return json([pages.get(k)],201)
+  }
+  const a=[...pages.values()].filter(x=>x.sale===eq('sale')&&(!eq('page')||x.page===+eq('page')));
+  if(m==='PATCH')a.forEach(x=>Object.assign(x,b));return json(a)
+ }
+ throw Error('unhandled database call')
+}
+global.fetch=async (input,opt={})=>{
+ const u=new URL(input),m=opt.method||'GET',h=opt.headers||{},b=typeof opt.body==='string'?JSON.parse(opt.body):{};
+ if(u.hostname.endsWith('.supabase.co'))return db(u,m,b,h);
+ if(u.hostname==='api.yookassa.ru'){
+  assert.match(h.Authorization,/^Basic /);
+  if(u.pathname==='/v3/me')return json({account_id:shop,status:'enabled',test:false,currency:'RUB'});
+  if(m==='POST'){
+   assert.equal(u.pathname,'/v3/payments');assert.equal(b.amount.value,'500.00');assert.equal(b.amount.currency,'RUB');
+   assert.equal(b.capture,true);assert.equal(h['Idempotence-Key'],b.metadata.order_id);
+   assert.equal(b.confirmation.return_url,'https://'+host+'/?order='+b.metadata.order_id+'#order');
+   assert.ok(!opt.body.includes('data:image')&&!opt.body.includes('receipt'));
+   gatewayAttempts++;
+   const order=b.metadata.order_id;
+   const id=orders.get(order)||randomUUID();
+   if(!orders.has(order)){
+    orders.set(order,id);bills.set(id,{...b,id,test:false,recipient:{account_id:shop},paid:false,status:'pending',confirmation:{confirmation_url:'https://yoomoney.ru/pay/'+id}})
+   }
+   if(interrupted){interrupted=false;throw Error('response lost')}
+   return json(bills.get(id))
+  }
+  return json(bills.get(u.pathname.split('/').pop()))
  }
  if(u.hostname==='polza.ai'){
-  assert.equal(headers.Authorization,'Bearer '+key);
-  if(opt.method==='POST'){
-   assert.equal(path,'/api/v1/media');spends++;lastInput=b;
-   if(paidMode==='disconnect')throw Error('network');
-   if(paidMode==='badgateway')return reply({},502);
-   return reply({status:'pending',id:'gen_12345'})
+  assert.equal(h.Authorization,'Bearer '+process.env.POLZA_API_KEY);
+  if(u.pathname.endsWith('/balance'))return json({available:String(balance)});
+  if(u.pathname.endsWith('/storage/upload')){
+   uploads++;
+   assert.equal(opt.body.get('storagePolicy'),'TEMP_UPLOAD');
+   return json({id:'file_test',url:'https://s3.polza.ai/f/img.jpg',fileType:'IMAGE',storagePolicy:'TEMP_UPLOAD',source:'USER_UPLOAD'})
   }
-  reads++;
-  if(path.endsWith('/media/gen_12345')){
-   if(reads===1)return reply({},502);
-   return reply({status:'completed',data:{url:'https://s3.polza.ai/f/img.jpg'}})
+  if(u.pathname.endsWith('/storage/files/file_test'))return json({id:'file_test',source:'USER_UPLOAD',storagePolicy:'TEMP_UPLOAD',url:'https://s3.polza.ai/f/img.jpg'});
+  if(m==='POST'){
+   assert.equal(u.pathname,'/api/v1/media');
+   postCount++;
+   if(timeout){timeout=false;throw Error('lost response')}
+   assert.equal(b.async,true);assert.equal(b.input.images.length,2);
+   assert.equal(b.input.images[1].data,'https://s3.polza.ai/f/img.jpg');
+   const scene=b.input.images[0].data;
+   assert.ok(scene.startsWith('https://'+host+'/scene/'));
+   const file=new URL(scene).pathname.split('/').pop(),id='gen_'+randomUUID();
+   outputs.set(id,fs.readFileSync('dist/scene/'+file));
+   return json({id,status:'pending'})
   }
-  if(path.endsWith('/file_abc'))return reply({url:'https://s3.polza.ai/f/img.jpg'});
-  if(path.endsWith('/media/aig_xyz'))return reply({status:'pending'});
-  if(path.endsWith('/media/aig_data'))return reply({status:'completed',data:[{b64_json:sample.toString('base64')}]});
-  if(path.endsWith('/files'))return reply({data:[{id:'file_abc',url:'PRIVATE',source:'GENERATION'}]});
-  if(path.endsWith('/generations'))return reply({items:[{id:'gen_12345',prompt:'PRIVATE',status:'completed'}]})
+  probeCount++;if(badgateway){badgateway=false;return json({},502)}
+  const data=outputs.get(u.pathname.split('/').pop());
+  return json({status:'completed',data:{b64_json:data.toString('base64')}})
  }
- if(u.hostname==='s3.polza.ai'){
-  assert.equal(headers.Authorization,undefined);cdn++;
-  if(cdn===1)return reply({},502);return new Response(sample)
- }
- throw Error('Offline test: unexpected endpoint')
+ throw Error('unexpected network request')
 };
-async function call(route,body,over={}){
- const req={method:'POST',body,headers:{host,origin:'https://'+host,'content-type':'application/json','x-ost':'3',cookie,...over}};
- const res={code:200,headers:{},chunks:[],status(n){this.code=n;return this},setHeader(k,v){this.headers[k]=v},json(v){this.body=v},write(v){this.chunks.push(v)},end(){this.bytes=Buffer.concat(this.chunks)}};
+async function call(route,body={},headers={}){
+ const req={method:'POST',headers:{host,origin:'https://'+host,'content-type':'application/json','x-ost':'4',...headers},body};
+ const res={code:200,headers:{},setHeader(k,v){this.headers[k]=v},status(n){this.code=n;return this},json(v){this.body=v},end(v){this.bytes=v}};
  await require('../api/'+route)(req,res);return res
 }
-test('Only the owner can access history or reserve a paid slot',async()=>{
- assert.equal((await call('status',{action:'history'})).code,401);
- assert.equal((await call('generate',args)).code,401);
- assert.equal((await call('studio',{action:'login',code:randomBytes(24).toString('hex')})).code,401);
- assert.equal((await call('studio',{action:'login',code},{origin:'https://example.net'})).code,403);
- const r=await call('studio',{action:'login',code});
- assert.equal(r.code,200);cookie=r.headers['Set-Cookie'].split(';')[0];assert.match(r.headers['Set-Cookie'],/HttpOnly/);
- assert.equal(cookie.includes(code)||cookie.includes(proof)||cookie.includes(key),false);
- assert.equal((await call('studio',{action:'session'})).body.owner,true);
- assert.equal((await call('generate',{...args,confirm:false})).code,400);
- assert.equal((await call('generate',{...args,consent:false})).code,400);
- assert.equal((await call('generate',{...args,portrait:null})).code,400);
- assert.equal((await call('generate',{...args,page:22})).code,409);
- assert.equal(spends,0)
+function settle(r){
+ const s=sales.get(r.id),bill=bills.get(s.payment_id);
+ bill.status='succeeded';bill.paid=true;
+ return {event:'payment.succeeded',object:{id:bill.id,status:'succeeded',paid:true}}
+}
+const tick=s=>{s.due_at=0;return call('worker',{id:s.id,ticket:s.ticket})};
+test('Live checkout must be configured; missing shop, funds and consent never upload a photo',async()=>{
+ portrait='data:image/jpeg;base64,'+(await sharp({create:{width:768,height:768,channels:3,background:'#afa7f0'}}).jpeg().toBuffer()).toString('base64');
+ const saved=process.env.YOOKASSA_SECRET_KEY;
+ delete process.env.YOOKASSA_SECRET_KEY;
+ assert.equal((await call('orders',fresh(0))).code,503);
+ process.env.YOOKASSA_SECRET_KEY=saved;
+ assert.equal((await call('orders',{...fresh(0),consent:false})).code,400);
+ assert.equal((await call('orders',fresh(0),{origin:'https://example.org'})).code,403);
+ balance=0;assert.equal((await call('orders',fresh(3))).code,503);balance=5000;
+ assert.equal(uploads+postCount+gatewayAttempts,0)
 });
-test('Two tabs submit one page only once and receive one reusable ID',async()=>{
- await Promise.all([call('generate',args),call('generate',{...args,attempt:randomUUID()})]);
- const r=await call('generate',{...args,attempt:randomUUID()});
- assert.equal(spends,1);assert.equal(r.body.id,'gen_12345');assert.equal(r.body.existing,true);
- assert.equal(lastInput.async,true);assert.equal(lastInput.input.images.length,2);
- assert.equal(lastInput.input.images[1].data,jpg);assert.equal(lastInput.input.aspect_ratio,'3:4');
- assert.match(lastInput.input.prompt,/IMAGE 2/);assert.match(lastInput.input.prompt,/eyes?|eye shape/)
-});
-test('GET status and image recover after separate 502s, no replay of POST',async()=>{
- const r=await call('status',{action:'restore',id,page:0});
- assert.deepEqual(r.bytes,sample);assert.equal(r.headers['Content-Type'],'image/jpeg');
- assert.equal(reads,2);assert.equal(cdn,2);assert.equal(rows.get(0).state,'complete');assert.equal(spends,1)
-});
-test('Ambiguous POST is blocked until manual resolution even after a refresh',async()=>{
- for(const [page,mode] of [[1,'disconnect'],[2,'badgateway']]){
-  paidMode=mode;const initial=spends;
-  const r=await call('generate',{...args,page,attempt:randomUUID()});
-  assert.equal(r.body.state,'unknown');assert.equal(lastInput.input.aspect_ratio,'4:3');
-  assert.equal((await call('generate',{...args,page,attempt:randomUUID()})).body.existing,true);
-  assert.equal(spends,initial+1);
-  assert.equal((await call('status',{action:'bind',confirm:true,page,id,ref:'file_abc'})).body.saved,true);
-  assert.equal(rows.get(page).provider_id,'file_abc');assert.equal(spends,initial+1)
+test('Return URL, fake callback, wrong amount, wrong shop and sandbox cannot authorize production',async()=>{
+ const r=fresh(4);
+ const res=await call('orders',r);assert.equal(res.code,200);assert.equal(res.body.phase,'waiting');
+ const s=sales.get(r.id),p=bills.get(s.payment_id);
+ const fake={event:'payment.succeeded',object:{id:p.id,status:'succeeded',paid:true}};
+ await call('webhook',fake);await call('status',{...r,paid:true,phase:'running',resume:true});await tick(s);
+ assert.equal(s.phase,'waiting');assert.equal(postCount,0);
+ assert.equal((await call('worker',{id:r.id,ticket:randomUUID()})).code,403);
+ assert.equal((await call('status',{...r,receipt:fresh(1).receipt})).code,404);
+ assert.equal((await call('page',{...r,page:0})).code,409);
+ const valid={...p,status:'succeeded',paid:true};
+ assert.equal(yoo.phase(s,valid),'running');
+ for(const bad of [{test:true},{paid:false},{amount:{currency:'RUB',value:'5.00'}},{amount:{currency:'USD',value:'500.00'}},{metadata:{...p.metadata,order_id:randomUUID()}},{recipient:{account_id:'777'}},{id:randomUUID()},{refunded_amount:{value:'500.00'}}]){
+  assert.notEqual(yoo.phase(s,{...valid,...bad}),'running')
  }
+ assert.equal(yoo.url({confirmation:{confirmation_url:'https://yoomoney.ru.example.org/evil'}}),null)
 });
-test('Files, history, base64, pending status and private links',async()=>{
- const prev=spends;
- for(const action of ['history','files']){
-  const r=await call('status',{action});assert.equal(r.body.items.length,1);assert.equal(JSON.stringify(r.body).includes('PRIVATE'),false)
+test('One payment after an interrupted redirect and repeated checkout',async()=>{
+ const r=fresh(1),cnt=uploads,count=bills.size;
+ interrupted=true;
+ assert.equal((await call('orders',r)).code,503);
+ const x=await call('orders',r);assert.equal(x.body.phase,'waiting');
+ const y=await call('orders',r);assert.equal(x.body.redirect,y.body.redirect);
+ assert.equal(bills.size-count,1);assert.equal(uploads-cnt,1);assert.equal(postCount,0)
+});
+test('5 complete books, including concurrent callbacks, closed browser, missing webhook, 502 and re-download',async()=>{
+ const baseline=postCount;badgateway=true;
+ for(let b=0;b<5;b++){
+  const r=fresh(b);
+  const x=await call('orders',r);
+  assert.equal(x.body.phase,'waiting');
+  const s=sales.get(r.id),event=settle(r);
+  if(b!==3)await Promise.all([call('webhook',event),call('webhook',event)]);
+  for(let n=0;n<28&&s.phase!=='ready';n++){
+   s.due_at=0;
+   await Promise.all([call('worker',{id:s.id,ticket:s.ticket}),call('worker',{id:s.id,ticket:s.ticket})])
+  }
+  assert.equal(s.phase,'ready','book '+b);
+  assert.equal(s.file_id,null);
+  const out=await call('status',r);
+  assert.equal(out.body.done,indices(b).length);
+  assert.ok(!JSON.stringify(out.body).includes('gen_'));
+  const prev=postCount;
+  await call('webhook',event);await tick(s);
+  for(const page of indices(b)){
+   const img=await call('page',{...r,page});
+   assert.equal(img.code,200);assert.equal(ai.mime(img.bytes),'image/jpeg')
+  }
+  if(b===3)assert.equal((await call('page',{...r,page:27})).code,404);
+  assert.equal(postCount,prev)
  }
- assert.equal((await call('status',{action:'find',ref:'aig_xyz'})).code,202);
- assert.deepEqual((await call('status',{action:'find',ref:'aig_data'})).bytes,sample);
- assert.deepEqual((await call('status',{action:'find',ref:'file_abc'})).bytes,sample);
- assert.equal((await call('status',{action:'download',id,receipt:randomBytes(32).toString('hex'),ref:'aig_data',page:0})).code,404);
- assert.equal(find({input:{images:[{data:jpg}]}}),undefined);
- assert.throws(()=>trusted('https://unrelated.example/pic.jpg'));assert.throws(()=>trusted('http://s3.polza.ai/f/img.jpg'));
- assert.equal(spends,prev)
+ assert.equal(postCount-baseline,65);assert.ok(probeCount>130)
 });
-test('Old cover lookup never silently chooses between different outputs',async()=>{
- const {previous}=require('../lib/polza');
- const one={id:'file_1',status:'AI_GENERATION'},two={id:'file_2',status:'AI_GENERATION'};
- assert.equal(previous([one,two],[]).ref,null);
- assert.equal(previous([one],[]).ref,one.id);
- assert.equal(previous([{...one,status:'USER_UPLOAD'}],[]).ref,null);
- assert.equal(previous([one,{...two,previous:true}],[]).ref,two.id);
- assert.equal(previous([],[{id:'gen_image',title:'google/gemini-2.5-flash-image',status:'completed'}]).ref,'gen_image');
- const prev=spends;
- const r=await call('status',{action:'previous'});
- assert.equal(r.body.ref,'file_abc');
- assert.equal(spends,prev)
+test('A missing paid provider ID cannot silently cause a new bill',async()=>{
+ const r=fresh(2);await call('orders',r);const s=sales.get(r.id);
+ await call('webhook',settle(r));const before=postCount;timeout=true;
+ await tick(s);await tick(s);await tick(s);
+ assert.equal(s.phase,'review');assert.equal(postCount-before,1);
+ assert.equal((await call('generate',r)).code,410)
 });

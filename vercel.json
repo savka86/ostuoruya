@@ -6,12 +6,6 @@
       "maxDuration": 60
     }
   },
-  "rewrites": [
-    {
-      "source": "/studio",
-      "destination": "/index.html"
-    }
-  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -33,6 +27,13 @@
           "value": "camera=(), microphone=(), geolocation=()"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/studio",
+      "destination": "/",
+      "permanent": false
     }
   ]
 }

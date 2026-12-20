@@ -14,92 +14,78 @@
 <a id="savedLink" href="#mine" lang="ru">Мои книги</a></nav>
 <div class="hero"><div><div class="year">✦ &nbsp; САХА ТЫЛЫНАН</div><h1>Эн тускунан<br><em>остуоруйалар</em></h1><p>Оҕоҕут — остуоруйа сүрүн геройа. Кинигэни талыҥ, оҕоҕут аатын суруйуҥ.</p>
 <a class="primary" href="#library"><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4V19Q8 18 12 21Q16 18 22 19V4Q16 3 12 6V21"/></svg>Кинигэ талыы</a>
-<a class="glass" href="#create">✦ &nbsp; Кинигэ айыы</a></div></div></header>
+<a class="glass" href="#create">Создать книгу · 500 ₽</a></div></div></header>
 <main><section lang="sah" id="library"><h2>Остуоруйалар</h2><div class="shelf">
 <button data-read="0"><small>Айтал · 8 сирэй</small><strong>Чысхаан<br>бэлэҕэ</strong><span>Тал</span></button>
 <button data-read="1"><small>Айаана · 8 сирэй</small><strong>Хаарчаана<br>кистэлэҥэ</strong><span>Тал</span></button>
 <button data-read="2"><small>Мерида · 8 сирэй</small><strong>Мерида уонна<br>дьикти Тыа Сүрэҕэ</strong><span>Тал</span></button><button data-read="3"><small>Айаал · 28 сирэй</small><strong>Айаал уонна Өлүөнэ<br>туруук хайаларын<br>кистэлэҥэ</strong><span>Тал</span></button><button data-read="4"><small>Виктория · 9 сирэй</small><strong>Виктория уонна<br>дьүкээбил уота</strong><span>Тал</span></button></div></section>
-<section id="login" class="panel box" hidden>
-<a href="./">← К сказкам</a><p class="eyebrow">Остуоруйа · Для владельца</p><h1>Мастерская</h1>
-<p>Выберите личный файл мастерской на устройстве. После входа можно найти готовый рисунок или открыть заказ.</p>
-<label class="primary filebutton">Выбрать файл доступа<input type="file" id="access" accept=".txt,text/plain"></label>
-<details><summary>Ввести код вручную</summary>
-<label>Код из файла<input id="code" autocomplete="off" type="password" maxlength="48"></label>
-<button id="enter">Войти</button></details>
-<p id="loginMessage" role="status"></p></section>
-<section id="office" class="box" hidden>
-<div class="between"><a href="./">← На главную</a><button id="logout">Выйти</button></div>
-<p class="eyebrow">Остуоруйа · Для владельца</p><h1>Мастерская</h1>
-<div class="between"><span id="current"></span><button id="new">Новая книга</button></div>
-<details id="orderPane"><summary>Заказы и мои черновики</summary>
-<div id="orders" class="entries"></div>
-<div class="row"><button id="earlier">Назад</button><button id="refresh">Обновить</button><button id="later">Дальше</button></div></details>
-<div id="journal" class="chips"></div><button id="recall" hidden>Вернуть применённые рисунки</button></section>
 <section id="create">
-<div class="sectionhead" id="intro"><h2>Книга для вашего ребёнка</h2><p>Полистайте сказку с именем ребёнка бесплатно. Книга в PDF с персональными иллюстрациями стоит 500 ₽.</p></div>
-<div class="editor">
-<div class="panel controls">
-<label>Сказка<select id="choice" lang="sah"><option>Чысхаан бэлэҕэ</option><option>Хаарчаана кистэлэҥэ</option><option>Мерида уонна дьикти Тыа Сүрэҕэ</option><option>Айаал уонна Өлүөнэ туруук хайаларын кистэлэҥэ</option><option>Виктория уонна дьүкээбил уота</option></select></label>
+ <div class="sectionhead">
+  <h2>Сказка о вашем ребёнке</h2>
+  <p>Проверьте имя и полистайте сказку. После оплаты герой на обложке и страницах будет нарисован по вашему фото.</p>
+ </div>
+ <div class="editor">
+  <div class="panel controls">
+   <div id="buyer">
+    <div class="step"><b>1</b> Книга и имя</div>
+    <label>Сказка<select id="choice" lang="sah"><option>Чысхаан бэлэҕэ</option><option>Хаарчаана кистэлэҥэ</option><option>Мерида уонна дьикти Тыа Сүрэҕэ</option><option>Айаал уонна Өлүөнэ туруук хайаларын кистэлэҥэ</option><option>Виктория уонна дьүкээбил уота</option></select></label>
 <label>Имя героя<input id="kid" maxlength="28" placeholder="Айтал" autocomplete="off"></label>
 <details><summary id="cases">Проверить окончания на саха</summary><p>Предложенные формы можно исправить вручную.</p><label>Кому?<input id="toKid" maxlength="34"></label><label id="whom"><span id="objlabel">Кого?</span><input id="objKid" maxlength="34"></label></details>
 
-<div id="customer">
-<p>Оплату и передачу портрета согласуйте с автором лично по номеру заказа. При оформлении деньги с карты не списываются.</p>
-<button id="request" class="primary wide">Заказать книгу · 500 ₽</button>
-<p id="buyerStatus"></p></div>
-<div id="backup" hidden><a class="primary" href="https://ostuoruya.vercel.app/#create">Открыть заказ на основном сайте</a></div>
-<div id="tools" hidden>
-<p id="slotStatus"></p>
-<div id="recoverBlock">
-<details id="lookup" open><summary>Найти рисунок</summary>
-<p>Без новой оплаты. Сначала выберите сказку и страницу в просмотре.</p>
-<div class="row"><button id="history">История запросов</button><button id="files">Мои файлы Polza.ai</button></div>
-<div id="found" class="entries"></div>
-<div id="pagination" class="row" hidden><button id="backList">Назад</button><button id="moreList">Дальше</button></div>
-<label>ID запроса или файла<input id="mediaId" placeholder="Например, gen_…" maxlength="160" autocomplete="off" spellcheck="false"></label>
-<button id="retrieve">Получить по ID</button>
-<label class="upload">Выбрать готовый рисунок<input id="manual" type="file" accept="image/jpeg,image/png,image/webp"><small>Целый рисунок или квадратный фрагмент лица. Открывается на устройстве.</small></label>
-</details>
-<button id="restore" class="wide" hidden>Вернуть рисунок по журналу</button>
-</div>
-<details id="config"><summary>Новый рисунок по портрету</summary>
-<label class="upload">Добавить портрет<input type="file" id="photo" accept="image/jpeg,image/webp,image/png"><small>JPG, PNG или WebP до 12 МБ. Один человек, лицо по центру.</small></label>
+
+    <div class="step"><b>2</b> Портрет героя</div>
+    <label class="upload">Выбрать фото<input type="file" id="photo" accept="image/jpeg,image/webp,image/png"><small>JPG, PNG или WebP до 12 МБ. Один человек, лицо по центру.</small></label>
 <div id="portrait" hidden><canvas width="768" height="768" id="thumb"></canvas><div><label>Масштаб<input id="zoom" type="range" min="1" max="4" step=".05" value="1"></label><label>По горизонтали<input id="dx" type="range" min="-1" max="1" step=".01" value="0"></label><label>По вертикали<input id="dy" type="range" min="-1" max="1" step=".01" value="0"></label><button id="clear">Удалить фото</button></div></div>
 
-<label class="agree"><input type="checkbox" id="agree">Я совершеннолетний и имею разрешение на обработку фото. Согласен отправить кадр портрета и целую иллюстрацию в Polza.ai и поставщику модели.</label>
-<button id="try" class="primary wide">Проба на обложке</button>
-<button id="paint" class="wide">Обработать эту страницу</button>
-<p>Каждый новый рисунок оплачивается с баланса Polza.ai по <a href="https://polza.ai/models/google/gemini-2.5-flash-image" target="_blank" rel="noopener noreferrer">тарифу модели</a> после подтверждения. Сходство проверьте перед применением.</p>
-</details>
-<button id="markPaid" hidden>Подтвердить оплату 500 ₽</button>
-<button id="issue" hidden>Выдать покупателю PDF</button>
-</div>
-<p id="feedback" aria-live="polite"></p>
-<button id="stop" hidden>Остановить ожидание</button>
-</div>
-<div class="view panel">
+
+    <div id="billing">
+     <div class="step"><b>3</b> Получить книгу</div>
+     <div class="price"><div><strong>Вся книга в PDF</strong><small id="contents"></small></div><b>500 ₽</b></div>
+     <label class="agree"><input id="agree" type="checkbox">Я совершеннолетний и имею право использовать фото. Разрешаю передать портрет в Polza.ai и поставщику модели для создания иллюстраций.</label>
+     <button id="request" class="primary wide" disabled>Оплатить 500 ₽</button>
+     <p id="availability" class="caption" role="status">Проверяем доступность оплаты…</p>
+     <button id="recheck" hidden>Проверить ещё раз</button>
+     <details id="privacy"><summary>Что произойдёт после нажатия</summary>
+      <p>Кадр портрета отправится во временное хранилище Polza.ai перед открытием страницы оплаты. Ваше имя героя и окончания останутся в этом браузере. В заказе сохраняются номера платежа и обработок.</p>
+      <p>ЮKassa примет один платёж за всю книгу. После подтверждения на каждую иллюстрацию с героем будет создан один рисунок. Сходство зависит от фото и ракурса.</p>
+      <p>Портрет во временном хранилище доступен до суток, готовые рисунки — до семи дней. На этом устройстве сохраните PDF из «Моих книг», как только он будет готов.</p>
+     </details>
+    </div>
+    <div id="backup" hidden><a class="primary wide" href="https://ostuoruya.vercel.app/#create">Перейти к оформлению</a></div>
+   </div>
+   <div id="order" hidden>
+    <div class="eyebrow">Моя книга</div>
+    <h3 id="orderName"></h3>
+    <h2 id="stage"></h2>
+    <progress id="progress" value="0" max="1"></progress>
+    <p id="statusText" role="status"></p>
+    <a class="primary wide" id="resume" hidden>Перейти к оплате 500 ₽</a>
+    <button id="retry" hidden>Проверить заказ</button>
+    <button id="pdf" class="primary wide" hidden>Скачать книгу в PDF</button>
+    <p id="orderId"></p>
+    <button id="new">Вернуться к сказкам</button>
+   </div>
+   <p id="feedback" aria-live="polite"></p>
+  </div>
+  <div class="view panel">
 <div class="bar"><button id="prev" aria-label="Назад">‹</button><b id="page" aria-live="polite"></b><button id="next" aria-label="Вперёд">›</button></div>
 <div class="frame"><canvas id="sample"></canvas></div>
 <div id="words" hidden lang="sah"></div>
 <div class="row"><button id="text">Крупный текст</button><button id="original">Оригинал</button><button id="big">На весь экран</button></div>
 <div id="note" role="status"></div>
 
-<button class="primary" id="pdf" hidden>Скачать PDF</button>
-<p id="hint"></p></div>
-</div></section>
+
+  <p id="hint"></p></div>
+ </div>
+</section>
 <section id="mine" class="box panel">
-<div class="between"><h2>Мои книги</h2><button id="mineRefresh">Обновить</button></div>
-<p>Заказы хранятся в этом браузере. Сохраните номер заказа для связи с автором. После выдачи откройте книгу и скачайте PDF.</p>
-<div id="myOrders" class="entries"></div></section></main>
-<footer>Остуоруйа ✦ 2027 · Саха тылынан<br><a id="toStudio" href="/studio">Вход в мастерскую</a></footer>
+ <h2>Мои книги</h2>
+ <p>Откройте заказ на том же устройстве и в том же браузере. Повторно платить за готовую книгу не нужно.</p>
+ <div id="myOrders" class="entries"></div>
+</section></main>
+<footer>Остуоруйа ✦ 2027 · Саха тылынан</footer>
 <dialog id="large"><button id="exit">Закрыть</button><img id="image" alt="Разворот книги"></dialog>
 
-<dialog class="box" id="compare"><h2 id="reviewTitle">Проверьте сходство</h2>
-<div class="comparison"><figure><canvas id="before"></canvas><figcaption>Оригинал</figcaption></figure>
-<figure id="faceRef"><canvas id="reference"></canvas><figcaption>Портрет</figcaption></figure>
-<figure><canvas id="after"></canvas><figcaption>Результат</figcaption></figure></div>
-<p id="difference"></p>
-<div class="row"><button id="apply" class="primary">Применить к книге</button><button id="saveResult">Сохранить рисунок</button><button id="discard">Закрыть</button></div></dialog>
-<dialog id="approval" class="box"><h2 id="approveTitle"></h2><p id="approveText"></p><div class="row"><button id="refuse" autofocus>Отмена</button><button class="primary" id="approve"></button></div></dialog>
-<noscript>Для просмотра сказок включите JavaScript в браузере.</noscript>
+
+<noscript>Включите JavaScript в браузере для просмотра сказок.</noscript>
 </body></html>

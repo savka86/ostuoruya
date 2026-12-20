@@ -1,9 +1,14 @@
-const {db,secure}=require('../lib/core');
-const {hash,key,credential}=require('../lib/auth');
+const {authorized,key,secure}=require('../lib/store');
+const pay=require('../lib/yookassa'),ai=require('../lib/polza');
+const {unit}=require('../lib/production');
+let memo;
 module.exports=async function(req,res){
  secure(res);
- let database=false;
- try{database=(await db({},'ost_studio?select=id')).length===0}catch{}
- const polzaConfigured=!!key();
- res.status(database?200:503).json({version:'3.3',ok:database&&polzaConfigured,database,polzaConfigured,shopId:!!process.env.YOOKASSA_SHOP_ID,checkoutKey:!!process.env.YOOKASSA_SECRET_KEY,serverFingerprint:polzaConfigured?hash(credential()):null})
+ const merchant=pay.configured(),polzaConfigured=!!key();
+ if(!memo||memo.until<=Date.now()){
+  const [database,shop,funds]=await Promise.all([authorized(),pay.enabled().catch(()=>false),merchant&&polzaConfigured?ai.balance().catch(()=>0):0]);
+  const offer=[9,9,9,28,10].map(n=>!!(database&&shop&&funds>=unit()*n));
+  memo={until:Date.now()+45000,report:{version:'4.0',database,polzaConfigured,merchant,shop,offer,ok:database&&polzaConfigured,checkout:offer.some(Boolean)}}
+ }
+ res.json(memo.report)
 };
