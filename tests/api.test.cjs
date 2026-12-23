@@ -9,6 +9,7 @@ const ai=require('../lib/polza');
 const host='ostuoruya.vercel.app',shop='123456';
 process.env.POLZA_API_KEY=randomUUID();
 process.env.YOOKASSA_SHOP_ID=shop;
+process.env.OST_SALES_ENABLED='true';
 process.env.YOOKASSA_SECRET_KEY='demo'+randomUUID();
 const sales=new Map(),pages=new Map(),bills=new Map(),orders=new Map(),outputs=new Map();
 let portrait,postCount=0,probeCount=0,gatewayAttempts=0,timeout=false,badgateway=false,interrupted=false,uploads=0,balance=5000;
@@ -116,7 +117,11 @@ test('Live checkout must be configured; missing shop, funds and consent never up
  process.env.YOOKASSA_SECRET_KEY=saved;
  assert.equal((await call('orders',{...fresh(0),consent:false})).code,400);
  assert.equal((await call('orders',fresh(0),{origin:'https://example.org'})).code,403);
- balance=0;assert.equal((await call('orders',fresh(3))).code,503);balance=5000;
+ delete process.env.OST_SALES_ENABLED;
+ assert.equal((await call('orders',fresh(0))).code,503);
+ process.env.OST_SALES_ENABLED='true';
+ assert.equal((await call('orders',fresh(3))).code,400);
+ balance=0;assert.equal((await call('orders',fresh(0))).code,503);balance=5000;
  assert.equal(uploads+postCount+gatewayAttempts,0)
 });
 test('Return URL, fake callback, wrong amount, wrong shop and sandbox cannot authorize production',async()=>{
@@ -144,9 +149,9 @@ test('One payment after an interrupted redirect and repeated checkout',async()=>
  const y=await call('orders',r);assert.equal(x.body.redirect,y.body.redirect);
  assert.equal(bills.size-count,1);assert.equal(uploads-cnt,1);assert.equal(postCount,0)
 });
-test('5 complete books, including concurrent callbacks, closed browser, missing webhook, 502 and re-download',async()=>{
+test('4 complete books, including concurrent callbacks, closed browser, missing webhook, 502 and re-download',async()=>{
  const baseline=postCount;badgateway=true;
- for(let b=0;b<5;b++){
+ for(const b of [0,1,2,4]){
   const r=fresh(b);
   const x=await call('orders',r);
   assert.equal(x.body.phase,'waiting');
@@ -170,7 +175,7 @@ test('5 complete books, including concurrent callbacks, closed browser, missing 
   if(b===3)assert.equal((await call('page',{...r,page:27})).code,404);
   assert.equal(postCount,prev)
  }
- assert.equal(postCount-baseline,65);assert.ok(probeCount>130)
+ assert.equal(postCount-baseline,37);assert.ok(probeCount>74)
 });
 test('A missing paid provider ID cannot silently cause a new bill',async()=>{
  const r=fresh(2);await call('orders',r);const s=sales.get(r.id);

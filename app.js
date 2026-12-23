@@ -14,13 +14,15 @@ function controls(){
  text('original',orig?'Моя версия':'Оригинал');
  text('page',(page?page+' / '+last():'Обложка')+(orig?' · оригинал':''));
  text('contents','Обложка и '+last()+' '+'разворотов');
- text('hint',readyFile?'Книга собрана. Сохраните PDF на устройстве.':'В просмотре видно имя героя. Портрет появится на иллюстрациях после оплаты.');
- const enabled=health?.offer?.[book];
+ text('hint',readyFile?'Книга собрана. Сохраните PDF на устройстве.':'В предпросмотре можно менять имя героя и листать книгу бесплатно.');
+ const enabled=health?.offer?.[book]===true;
+ $('photoStep').hidden=$('consentStep').hidden=$('privacy').hidden=!enabled;
+ $('photo').disabled=!enabled;
  $('request').disabled=busy||!enabled;
  $('recheck').hidden=!health||!!enabled;
  $('availability').classList.toggle('paused',!!health&&!enabled);
- text('availability',!health?'Проверяем доступность оплаты…':enabled?'Один платёж через ЮKassa за всю книгу. Без подписки.':
-  health.merchant===false?'Оплата через ЮKassa ещё не подключена. Книги можно листать бесплатно. Фото остаётся на устройстве.':'Приём оплаты временно закрыт. Деньги не списываются.')
+ text('availability',!health?'Предпросмотр бесплатный. Оплата пока закрыта.':enabled?'Один платёж через ЮKassa за всю книгу. Без подписки.':
+  health.salesEnabled===false?'Продажи ещё не открыты. Фото не принимаются, деньги не списываются.':health.merchant===false?'Оплата через ЮKassa ещё не подключена. Книги можно листать бесплатно.':'Приём оплаты временно закрыт. Деньги не списываются.')
 }
 async function availability(){
  if(backup)return;
@@ -39,7 +41,7 @@ function choose(n){
  $('retry').hidden=$('pdf').hidden=$('resume').hidden=true;$('progress').hidden=true;auto();note('');show()
 }
 function switchTo(n){
- if(busy)return;
+ if(busy||n===3)return;
  choose(n);history.replaceState(null,'',location.pathname+'#create');$('create').scrollIntoView()
 }
 $('choice').onchange=()=>switchTo($('choice').selectedIndex);
@@ -229,7 +231,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted&&!backup)location.reload()
 async function init(){
  if(backup){
   $('mine').hidden=$('billing').hidden=true;$('backup').hidden=false;
-  $('savedLink').href='https://ostuoruya.vercel.app/#mine';
+  $('savedLink').hidden=true;
   const parts=(await (await fetch('art-source.txt')).text()).split('const pictures=');
   Object.assign(pictures,JSON.parse(parts[1].split(';</script>')[0]));
   const bg=[...parts[0].matchAll(/url\((data:image\/webp;base64,[A-Za-z0-9+/=]+)\)/g)];

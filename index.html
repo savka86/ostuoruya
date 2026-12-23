@@ -2,7 +2,7 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Остуоруйа · Сахалыы остуоруйалар</title>
-<meta name="description" content="Пять иллюстрированных сказок на языке саха. Выберите книгу, впишите имя ребёнка и полистайте страницы.">
+<meta name="description" content="Четыре иллюстрированных сказок на языке саха. Выберите книгу, впишите имя ребёнка и полистайте страницы.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="stylesheet" href="styles.css">
 <script defer src="geometry.js"></script><script defer src="books.js"></script>
@@ -14,44 +14,44 @@
 <a id="savedLink" href="#mine" lang="ru">Мои книги</a></nav>
 <div class="hero"><div><div class="year">✦ &nbsp; САХА ТЫЛЫНАН</div><h1>Эн тускунан<br><em>остуоруйалар</em></h1><p>Оҕоҕут — остуоруйа сүрүн геройа. Кинигэни талыҥ, оҕоҕут аатын суруйуҥ.</p>
 <a class="primary" href="#library"><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4V19Q8 18 12 21Q16 18 22 19V4Q16 3 12 6V21"/></svg>Кинигэ талыы</a>
-<a class="glass" href="#create">Создать книгу · 500 ₽</a></div></div></header>
+<a class="glass" href="#create">Посмотреть книгу · 500 ₽</a></div></div></header>
 <main><section lang="sah" id="library"><h2>Остуоруйалар</h2><div class="shelf">
 <button data-read="0"><small>Айтал · 8 сирэй</small><strong>Чысхаан<br>бэлэҕэ</strong><span>Тал</span></button>
 <button data-read="1"><small>Айаана · 8 сирэй</small><strong>Хаарчаана<br>кистэлэҥэ</strong><span>Тал</span></button>
-<button data-read="2"><small>Мерида · 8 сирэй</small><strong>Мерида уонна<br>дьикти Тыа Сүрэҕэ</strong><span>Тал</span></button><button data-read="3"><small>Айаал · 28 сирэй</small><strong>Айаал уонна Өлүөнэ<br>туруук хайаларын<br>кистэлэҥэ</strong><span>Тал</span></button><button data-read="4"><small>Виктория · 9 сирэй</small><strong>Виктория уонна<br>дьүкээбил уота</strong><span>Тал</span></button></div></section>
+<button data-read="2"><small>Мерида · 8 сирэй</small><strong>Мерида уонна<br>дьикти Тыа Сүрэҕэ</strong><span>Тал</span></button><button data-read="4"><small>Виктория · 9 сирэй</small><strong>Виктория уонна<br>дьүкээбил уота</strong><span>Тал</span></button></div></section>
 <section id="create">
  <div class="sectionhead">
   <h2>Сказка о вашем ребёнке</h2>
-  <p>Проверьте имя и полистайте сказку. После оплаты герой на обложке и страницах будет нарисован по вашему фото.</p>
+  <p>Проверьте имя и полистайте сказку бесплатно. Планируемая цена персональной книги — 500 ₽. Продажи откроются после подключения оплаты.</p>
  </div>
  <div class="editor">
   <div class="panel controls">
    <div id="buyer">
     <div class="step"><b>1</b> Книга и имя</div>
-    <label>Сказка<select id="choice" lang="sah"><option>Чысхаан бэлэҕэ</option><option>Хаарчаана кистэлэҥэ</option><option>Мерида уонна дьикти Тыа Сүрэҕэ</option><option>Айаал уонна Өлүөнэ туруук хайаларын кистэлэҥэ</option><option>Виктория уонна дьүкээбил уота</option></select></label>
+    <label>Сказка<select id="choice" lang="sah"><option>Чысхаан бэлэҕэ</option><option>Хаарчаана кистэлэҥэ</option><option>Мерида уонна дьикти Тыа Сүрэҕэ</option><option hidden disabled>Айаал уонна Өлүөнэ туруук хайаларын кистэлэҥэ</option><option>Виктория уонна дьүкээбил уота</option></select></label>
 <label>Имя героя<input id="kid" maxlength="28" placeholder="Айтал" autocomplete="off"></label>
 <details><summary id="cases">Проверить окончания на саха</summary><p>Предложенные формы можно исправить вручную.</p><label>Кому?<input id="toKid" maxlength="34"></label><label id="whom"><span id="objlabel">Кого?</span><input id="objKid" maxlength="34"></label></details>
 
 
-    <div class="step"><b>2</b> Портрет героя</div>
-    <label class="upload">Выбрать фото<input type="file" id="photo" accept="image/jpeg,image/webp,image/png"><small>JPG, PNG или WebP до 12 МБ. Один человек, лицо по центру.</small></label>
+    <div id="photoStep" hidden><div class="step"><b>2</b> Портрет героя</div>
+    <label class="upload">Выбрать фото<input type="file" id="photo" disabled accept="image/jpeg,image/webp,image/png"><small>JPG, PNG или WebP до 12 МБ. Один человек, лицо по центру.</small></label>
 <div id="portrait" hidden><canvas width="768" height="768" id="thumb"></canvas><div><label>Масштаб<input id="zoom" type="range" min="1" max="4" step=".05" value="1"></label><label>По горизонтали<input id="dx" type="range" min="-1" max="1" step=".01" value="0"></label><label>По вертикали<input id="dy" type="range" min="-1" max="1" step=".01" value="0"></label><button id="clear">Удалить фото</button></div></div>
 
 
-    <div id="billing">
+    </div><div id="billing">
      <div class="step"><b>3</b> Получить книгу</div>
      <div class="price"><div><strong>Вся книга в PDF</strong><small id="contents"></small></div><b>500 ₽</b></div>
-     <label class="agree"><input id="agree" type="checkbox">Я совершеннолетний и имею право использовать фото. Разрешаю передать портрет в Polza.ai и поставщику модели для создания иллюстраций.</label>
+     <label class="agree" id="consentStep" hidden><input id="agree" type="checkbox">Я совершеннолетний и имею право использовать фото. Разрешаю передать портрет в Polza.ai и поставщику модели для создания иллюстраций.</label>
      <button id="request" class="primary wide" disabled>Оплатить 500 ₽</button>
-     <p id="availability" class="caption" role="status">Проверяем доступность оплаты…</p>
+     <p id="availability" class="caption" role="status">Предпросмотр бесплатный. Оплата пока закрыта.</p>
      <button id="recheck" hidden>Проверить ещё раз</button>
-     <details id="privacy"><summary>Что произойдёт после нажатия</summary>
+     <details id="privacy" hidden><summary>Что произойдёт после нажатия</summary>
       <p>Кадр портрета отправится во временное хранилище Polza.ai перед открытием страницы оплаты. Ваше имя героя и окончания останутся в этом браузере. В заказе сохраняются номера платежа и обработок.</p>
       <p>ЮKassa примет один платёж за всю книгу. После подтверждения на каждую иллюстрацию с героем будет создан один рисунок. Сходство зависит от фото и ракурса.</p>
       <p>Портрет во временном хранилище доступен до суток, готовые рисунки — до семи дней. На этом устройстве сохраните PDF из «Моих книг», как только он будет готов.</p>
      </details>
     </div>
-    <div id="backup" hidden><a class="primary wide" href="https://ostuoruya.vercel.app/#create">Перейти к оформлению</a></div>
+    <div id="backup" hidden><div class="price"><div><strong>Персональная PDF-книга</strong><small>Предпросмотр бесплатный. Продажи скоро откроются.</small></div><b>500 ₽</b></div></div>
    </div>
    <div id="order" hidden>
     <div class="eyebrow">Моя книга</div>

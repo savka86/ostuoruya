@@ -139,3 +139,7 @@ figure canvas{width:100%;aspect-ratio:1;border-radius:18px;background:#eaedff}
 #request:disabled{opacity:.64!important;transform:none}
 @media(min-width:851px){.editor{grid-template-columns:minmax(350px,422px) minmax(0,1.45fr)}}
 @media(max-width:850px){.editor{display:flex;flex-direction:column}.editor .view{order:-1}.frame{max-height:unset}.frame #sample.cover{max-height:260px;max-width:100%;width:auto}.view p{margin:10px 0 0}.editor .controls{padding:20px}}
+
+/* Four-book storefront: preserve original IDs for existing downloads. */
+.shelf button[data-read="4"]{grid-column:auto;background-size:cover,116% auto;background-position:center,right center}
+@media(max-width:600px){.shelf button[data-read="4"]{background-size:cover,auto 120%}}
