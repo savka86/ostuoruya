@@ -22,8 +22,8 @@ main{padding-top:0}
 #library h2,.sectionhead h2{font-size:clamp(30px,3vw,54px);color:#182474;font-weight:900;letter-spacing:-.04em;text-align:center;margin:0 0 26px}
 #library h2:before,#library h2:after{content:'✦';display:inline-block;color:#ffbc28;text-shadow:0 2px #e88c16;font-size:.73em;margin:0 17px;vertical-align:10%;transform:rotate(15deg)}
 .shelf{display:grid;grid-template-columns:1fr 1fr;gap:30px}
-.shelf button{--c:#20268d;text-align:left;background:linear-gradient(90deg,var(--c) 10%,#20268de0 34%,transparent 68%),var(--art1,url("art/hero1.webp")) right center/120% auto no-repeat,var(--c);color:white;padding:6%;border-radius:30px;border:3px solid white;box-shadow:0 6px #a4baff,0 14px 28px #35339730;transition:.3s;transform:perspective(900px) rotateX(var(--x,0deg)) rotateY(var(--y,0deg))}
-.shelf button+button{--c:#64259c;background:linear-gradient(90deg,var(--c) 10%,#64259cd9 34%,transparent 68%),var(--art2,url("art/hero2.webp")) right center/120% auto no-repeat,var(--c)}
+.shelf button{--c:#20268d;text-align:left;background:linear-gradient(90deg,#20268d var(--card-edge,39%),transparent 70%),var(--art1,url("art/hero1.webp")) right center/120% auto no-repeat,var(--c);color:white;padding:6%;border-radius:30px;border:3px solid white;box-shadow:0 6px #a4baff,0 14px 28px #35339730;transition:.3s;transform:perspective(900px) rotateX(var(--x,0deg)) rotateY(var(--y,0deg))}
+.shelf button+button{--c:#64259c;background:linear-gradient(90deg,#64259c var(--card-edge,39%),transparent 70%),var(--art2,url("art/hero2.webp")) right center/120% auto no-repeat,var(--c)}
 .shelf button:hover{box-shadow:0 6px #849ef0,0 20px 34px #30229444}
 .shelf small{font-weight:bold;color:#fff1b1;letter-spacing:1px}
 .shelf strong{font-size:clamp(28px,2.7vw,46px);display:block;line-height:1.04;margin:16px 0 24px;text-shadow:0 3px 7px #13084680}
@@ -59,7 +59,7 @@ header{background:radial-gradient(ellipse at top,#193aa8,#040e58 70%)}.scene{ins
 @media(max-width:680px){.hero p{max-width:350px}.hero a{width:auto}#library{padding-bottom:38px}}
 .shelf button,.shelf button+button{background-position:center,right center}
 @media(max-width:680px){.hero a{font-size:13px;padding:0 10px}.hero p{max-width:342px}}
-.shelf button[data-read="2"]{--c:#104c49;background:linear-gradient(90deg,#104c49 0%,#104c49ee 35%,transparent 80%),var(--art3,url("art/hero3.webp")) right center/116% auto no-repeat,#104c49}.shelf button[data-read="3"]{--c:#613619;background:linear-gradient(90deg,#613619 0%,#613619ee 35%,transparent 80%),var(--art4,url("art/hero4.webp")) right center/116% auto no-repeat,#613619}.shelf button[data-read="4"]{--c:#193068;background:linear-gradient(90deg,#193068 0%,#193068ee 35%,transparent 80%),var(--art5,url("art/hero5.webp")) right center/116% auto no-repeat,#193068}.shelf button[data-read] strong{font-size:clamp(23px,2.1vw,38px)}.shelf button[data-read]{min-height:220px}.editor label,.controls{min-width:0}.controls select{max-width:100%}.controls select option{font-size:14px}.shelf button[data-read="4"]{grid-column:1/-1;background-size:cover,auto 175%;background-position:center,right 38%}.shelf button[data-read="4"] strong{max-width:70%}@media(max-width:600px){.shelf button[data-read]{background-size:cover,auto 120%;min-height:185px}.shelf button[data-read] strong{max-width:65%;font-size:22px}} .hero h1{font-size:clamp(39px,4.55vw,78px)}@media(max-width:680px){.hero h1{font-size:clamp(36px,10.5vw,60px)}}.shelf button[data-read="3"]{background-size:cover,116% auto}@media(max-width:560px){.shelf button[data-read="3"]{background-size:cover,auto 120%}}
+.shelf button[data-read="2"]{--c:#104c49;background:linear-gradient(90deg,#104c49 var(--card-edge,39%),transparent 70%),var(--art3,url("art/hero3.webp")) right center/116% auto no-repeat,#104c49}.shelf button[data-read="4"]{--c:#193068;background:linear-gradient(90deg,#193068 var(--card-edge,39%),transparent 70%),var(--art5,url("art/hero5.webp")) right center/116% auto no-repeat,#193068}.shelf button[data-read] strong{font-size:clamp(23px,2.1vw,38px)}.shelf button[data-read]{min-height:220px}.editor label,.controls{min-width:0}.controls select{max-width:100%}.controls select option{font-size:14px}@media(max-width:600px){.shelf button[data-read]{background-size:cover,auto 120%;min-height:185px}.shelf button[data-read] strong{max-width:65%;font-size:22px}} .hero h1{font-size:clamp(39px,4.55vw,78px)}@media(max-width:680px){.hero h1{font-size:clamp(36px,10.5vw,60px)}}@media(max-width:560px){}
 :root{--accent:#482ba6;--deep:#182474}
 body{min-height:100vh}
 .box{max-width:980px;margin:36px auto;line-height:1.55;scroll-margin:20px}
@@ -140,6 +140,22 @@ figure canvas{width:100%;aspect-ratio:1;border-radius:18px;background:#eaedff}
 @media(min-width:851px){.editor{grid-template-columns:minmax(350px,422px) minmax(0,1.45fr)}}
 @media(max-width:850px){.editor{display:flex;flex-direction:column}.editor .view{order:-1}.frame{max-height:unset}.frame #sample.cover{max-height:260px;max-width:100%;width:auto}.view p{margin:10px 0 0}.editor .controls{padding:20px}}
 
-/* Four-book storefront: preserve original IDs for existing downloads. */
-.shelf button[data-read="4"]{grid-column:auto;background-size:cover,116% auto;background-position:center,right center}
-@media(max-width:600px){.shelf button[data-read="4"]{background-size:cover,auto 120%}}
+.docs{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 22px;margin:12px auto;font-size:15px}
+.docs a,.panel a:not(.primary),#seller a{color:#4025a0;text-underline-offset:3px}
+footer{padding:30px 6% 40px;font-size:14px}
+.shelf button[data-read] span b{white-space:nowrap}
+#buyer .local{font-size:14px;line-height:1.55;color:#485781;margin:12px 0}
+#buyer #billing{margin-top:16px;padding-top:0}
+#billing .price{margin-bottom:10px}
+#billing .agree{font-weight:400;line-height:1.5}
+#checkout .step{margin-top:20px}
+#checkout input[type=email]{font-weight:400}
+#tax{display:block;text-align:center;padding:12px}
+#availability.paused{background:#eeedff;color:#3b3580}
+#orderId{color:#536486}
+#mine #myOrders{font-size:15px;color:#51608f}
+#order h3{overflow-wrap:anywhere}
+:focus-visible{outline:3px solid #ecac19;outline-offset:3px}
+button:disabled{cursor:default}
+
+@media (max-width:680px){.shelf{--card-edge:50%}.shelf button[data-read] strong{max-width:62%}}

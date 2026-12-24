@@ -1,6 +1,2 @@
-const {api,mine}=require('../lib/store');
-const {refresh,summary}=require('../lib/production');
-module.exports=api(async(req,res,p)=>{
- const row=await mine(p);
- res.json(await summary(await refresh(row,p.resume===true)))
-});
+// This deployment is a static preview. Accept no customer input here.
+module.exports=(_req,res)=>{res.setHeader('Cache-Control','no-store');res.status(410).end()};

@@ -2,56 +2,52 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Остуоруйа · Сахалыы остуоруйалар</title>
-<meta name="description" content="Четыре иллюстрированных сказок на языке саха. Выберите книгу, впишите имя ребёнка и полистайте страницы.">
+<meta name="description" content="Четыре иллюстрированные сказок на языке саха. Выберите книгу, придумайте имя герою и полистайте страницы.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="stylesheet" href="styles.css">
-<script defer src="geometry.js"></script><script defer src="books.js"></script>
+<script defer src="books.js"></script><script defer src="layout.js"></script>
 <script defer src="reader.js"></script><script defer src="app.js"></script>
 </head><body>
 <header lang="sah" id="home"><div class="scene"></div><div class="snow"></div>
 <nav><a class="brand" href="./#home"><svg width="49" height="46" viewBox="0 0 52 46"><path fill="#8973ff" stroke="#cbcfff" stroke-width="2" d="M2 16q13-2 24 6 11-8 24-6v23q-13-2-24 5Q15 37 2 39Z"/><path fill="#fff" d="M5 11Q16 10 25 19V40Q15 33 5 34ZM47 11Q36 10 27 19V40Q37 33 47 34Z"/><path fill="#ffcc3e" d="M26 0l3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z"/></svg>Остуоруйа</a>
 <a href="#library">Кинигэлэр</a>
 <a id="savedLink" href="#mine" lang="ru">Мои книги</a></nav>
-<div class="hero"><div><div class="year">✦ &nbsp; САХА ТЫЛЫНАН</div><h1>Эн тускунан<br><em>остуоруйалар</em></h1><p>Оҕоҕут — остуоруйа сүрүн геройа. Кинигэни талыҥ, оҕоҕут аатын суруйуҥ.</p>
+<div class="hero"><div><div class="year">✦ &nbsp; САХА ТЫЛЫНАН</div><h1>Эн тускунан<br><em>остуоруйалар</em></h1><p>Кинигэни талыҥ, остуоруйа геройун аатын суруйуҥ.</p>
 <a class="primary" href="#library"><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4V19Q8 18 12 21Q16 18 22 19V4Q16 3 12 6V21"/></svg>Кинигэ талыы</a>
 <a class="glass" href="#create">Посмотреть книгу · 500 ₽</a></div></div></header>
 <main><section lang="sah" id="library"><h2>Остуоруйалар</h2><div class="shelf">
-<button data-read="0"><small>Айтал · 8 сирэй</small><strong>Чысхаан<br>бэлэҕэ</strong><span>Тал</span></button>
-<button data-read="1"><small>Айаана · 8 сирэй</small><strong>Хаарчаана<br>кистэлэҥэ</strong><span>Тал</span></button>
-<button data-read="2"><small>Мерида · 8 сирэй</small><strong>Мерида уонна<br>дьикти Тыа Сүрэҕэ</strong><span>Тал</span></button><button data-read="4"><small>Виктория · 9 сирэй</small><strong>Виктория уонна<br>дьүкээбил уота</strong><span>Тал</span></button></div></section>
+<button data-read="0"><small>Айтал · 8 сирэй</small><strong>Чысхаан<br>бэлэҕэ</strong><span>Тал <b>· 500 ₽</b></span></button>
+<button data-read="1"><small>Айаана · 8 сирэй</small><strong>Хаарчаана<br>кистэлэҥэ</strong><span>Тал <b>· 500 ₽</b></span></button>
+<button data-read="2"><small>Мерида · 8 сирэй</small><strong>Мерида уонна<br>дьикти Тыа Сүрэҕэ</strong><span>Тал <b>· 500 ₽</b></span></button><button data-read="4"><small>Виктория · 9 сирэй</small><strong>Виктория уонна<br>дьүкээбил уота</strong><span>Тал <b>· 500 ₽</b></span></button></div></section>
 <section id="create">
  <div class="sectionhead">
   <h2>Сказка о вашем ребёнке</h2>
-  <p>Проверьте имя и полистайте сказку бесплатно. Планируемая цена персональной книги — 500 ₽. Продажи откроются после подключения оплаты.</p>
+  <p>Выберите историю и придумайте герою имя. Проверьте окончания на саха и полистайте книгу. Иллюстрации останутся такими, как в образце.</p>
  </div>
  <div class="editor">
   <div class="panel controls">
    <div id="buyer">
     <div class="step"><b>1</b> Книга и имя</div>
-    <label>Сказка<select id="choice" lang="sah"><option>Чысхаан бэлэҕэ</option><option>Хаарчаана кистэлэҥэ</option><option>Мерида уонна дьикти Тыа Сүрэҕэ</option><option hidden disabled>Айаал уонна Өлүөнэ туруук хайаларын кистэлэҥэ</option><option>Виктория уонна дьүкээбил уота</option></select></label>
-<label>Имя героя<input id="kid" maxlength="28" placeholder="Айтал" autocomplete="off"></label>
-<details><summary id="cases">Проверить окончания на саха</summary><p>Предложенные формы можно исправить вручную.</p><label>Кому?<input id="toKid" maxlength="34"></label><label id="whom"><span id="objlabel">Кого?</span><input id="objKid" maxlength="34"></label></details>
+    <label>Сказка<select id="choice" lang="sah"><option value="0">Чысхаан бэлэҕэ</option><option value="1">Хаарчаана кистэлэҥэ</option><option value="2">Мерида уонна дьикти Тыа Сүрэҕэ</option><option value="4">Виктория уонна дьүкээбил уота</option></select></label>
+<label>Имя героя<input id="kid" maxlength="28" spellcheck="false" placeholder="Айтал" autocomplete="off"></label>
+<details><summary id="cases">Проверить окончания на саха</summary><p>Предложенные формы можно исправить вручную.</p><label>Кому?<input id="toKid" maxlength="34" autocomplete="off" spellcheck="false"></label><label id="whom"><span id="objlabel">Кого?</span><input id="objKid" maxlength="34" autocomplete="off" spellcheck="false"></label></details>
 
 
-    <div id="photoStep" hidden><div class="step"><b>2</b> Портрет героя</div>
-    <label class="upload">Выбрать фото<input type="file" id="photo" disabled accept="image/jpeg,image/webp,image/png"><small>JPG, PNG или WebP до 12 МБ. Один человек, лицо по центру.</small></label>
-<div id="portrait" hidden><canvas width="768" height="768" id="thumb"></canvas><div><label>Масштаб<input id="zoom" type="range" min="1" max="4" step=".05" value="1"></label><label>По горизонтали<input id="dx" type="range" min="-1" max="1" step=".01" value="0"></label><label>По вертикали<input id="dy" type="range" min="-1" max="1" step=".01" value="0"></label><button id="clear">Удалить фото</button></div></div>
-
-
-    </div><div id="billing">
-     <div class="step"><b>3</b> Получить книгу</div>
-     <div class="price"><div><strong>Вся книга в PDF</strong><small id="contents"></small></div><b>500 ₽</b></div>
-     <label class="agree" id="consentStep" hidden><input id="agree" type="checkbox">Я совершеннолетний и имею право использовать фото. Разрешаю передать портрет в Polza.ai и поставщику модели для создания иллюстраций.</label>
-     <button id="request" class="primary wide" disabled>Оплатить 500 ₽</button>
-     <p id="availability" class="caption" role="status">Предпросмотр бесплатный. Оплата пока закрыта.</p>
-     <button id="recheck" hidden>Проверить ещё раз</button>
-     <details id="privacy" hidden><summary>Что произойдёт после нажатия</summary>
-      <p>Кадр портрета отправится во временное хранилище Polza.ai перед открытием страницы оплаты. Ваше имя героя и окончания останутся в этом браузере. В заказе сохраняются номера платежа и обработок.</p>
-      <p>ЮKassa примет один платёж за всю книгу. После подтверждения на каждую иллюстрацию с героем будет создан один рисунок. Сходство зависит от фото и ракурса.</p>
-      <p>Портрет во временном хранилище доступен до суток, готовые рисунки — до семи дней. На этом устройстве сохраните PDF из «Моих книг», как только он будет готов.</p>
-     </details>
+    <p class="local">Для просмотра достаточно вымышленного имени. Не вводите фамилию и другие данные ребёнка. Фото не требуется.</p>
+    <div id="billing">
+     <div class="price"><div><strong>PDF-книга на языке саха</strong><small id="contents"></small></div><b>500 ₽</b></div>
+     <p id="availability" class="caption paused" role="status">Бесплатный просмотр. Продажи пока закрыты.</p>
+     <div id="checkout" hidden>
+      <div class="step"><b>2</b> Куда прислать книгу</div>
+      <label>Электронная почта взрослого<input id="email" type="email" inputmode="email" autocomplete="email" maxlength="160" placeholder="name@example.ru"></label>
+      <p class="local">Проверьте адрес. На него придут чек и личная ссылка на 7 дней. Письмо может попасть в папку «Спам».</p>
+      <label class="agree"><input id="agree" type="checkbox"><span>Мне есть 18 лет, я принимаю <a href="offer.html" target="_blank" rel="noopener">оферту</a> и ознакомился с <a href="privacy.html" target="_blank" rel="noopener">политикой обработки данных</a>.</span></label>
+      <label class="agree"><input id="parent" type="checkbox"><span>Я родитель или законный представитель. Указал вымышленное имя героя и даю <a href="consent.html" target="_blank" rel="noopener">отдельное согласие на обработку данных</a>.</span></label>
+      <button id="getCode" type="button" class="wide">Получить код на почту</button>
+      <div id="confirmEmail" hidden><label>Код из письма<input id="passcode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 цифр"></label></div>
+      <button id="request" class="primary wide" disabled hidden>Оплатить 500 ₽</button>
+     </div>
     </div>
-    <div id="backup" hidden><div class="price"><div><strong>Персональная PDF-книга</strong><small>Предпросмотр бесплатный. Продажи скоро откроются.</small></div><b>500 ₽</b></div></div>
    </div>
    <div id="order" hidden>
     <div class="eyebrow">Моя книга</div>
@@ -62,7 +58,7 @@
     <a class="primary wide" id="resume" hidden>Перейти к оплате 500 ₽</a>
     <button id="retry" hidden>Проверить заказ</button>
     <button id="pdf" class="primary wide" hidden>Скачать книгу в PDF</button>
-    <p id="orderId"></p>
+    <a id="tax" target="_blank" rel="noopener noreferrer" hidden>Открыть чек НПД</a><p id="orderId"></p>
     <button id="new">Вернуться к сказкам</button>
    </div>
    <p id="feedback" aria-live="polite"></p>
@@ -80,10 +76,14 @@
 </section>
 <section id="mine" class="box panel">
  <h2>Мои книги</h2>
- <p>Откройте заказ на том же устройстве и в том же браузере. Повторно платить за готовую книгу не нужно.</p>
+ <p>После покупки здесь можно открыть заказ с этого устройства. На другом устройстве воспользуйтесь ссылкой из письма.</p>
  <div id="myOrders" class="entries"></div>
 </section></main>
-<footer>Остуоруйа ✦ 2027 · Саха тылынан</footer>
+<footer>
+ <strong>Остуоруйа ✦ Саха тылынан</strong>
+ <div class="docs"><a href="offer.html">Оферта</a><a href="privacy.html">Политика конфиденциальности</a><a href="consent.html">Согласие родителя</a></div>
+ <div id="seller">Предпросмотр без приёма платежей</div>
+</footer>
 <dialog id="large"><button id="exit">Закрыть</button><img id="image" alt="Разворот книги"></dialog>
 
 

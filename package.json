@@ -1,5 +1,18 @@
 {
- "name":"ostuoruya","private":true,"version":"4.0.0",
- "scripts":{"build":"node build.cjs","test":"node --test tests/*.test.cjs"},
- "dependencies":{"sharp":"0.34.5"}
+  "name": "ostuoruya",
+  "private": true,
+  "version": "5.0.0",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build": "node build.cjs",
+    "start": "node server/main.js",
+    "test": "node --test tests/*.test.cjs",
+    "preview": "node server/preview.js"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.100",
+    "pdf-lib": "1.17.1"
+  }
 }
